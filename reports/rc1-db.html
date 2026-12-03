@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Desk rc1, db suite</title><style>
+:root { --bg:#fff; --fg:#1d2733; --muted:#5b6b7c; --line:#d5dde6; --pass:#1f7a3a; --fail:#b3261e; --skip:#8a6d00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14191f; --fg:#e4e9ef; --muted:#9fb0c2; --line:#2c3642;
+  --pass:#5cc27a; --fail:#ff8a80; --skip:#e0c050; } }
+body { background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; margin:0; padding:1.2rem 1rem; }
+main { max-width: 64rem; margin: 0 auto; } h1 { font-size:1.3rem; margin:0 0 .2rem; }
+.meta { color:var(--muted); margin-bottom:1rem; }
+.tiles { display:flex; flex-wrap:wrap; gap:.8rem; margin-bottom:1rem; }
+.tile { border:1px solid var(--line); border-radius:.4rem; padding:.5rem .9rem; min-width:6rem; }
+.tile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums; }
+.passed { color:var(--pass); } .failed { color:var(--fail); } .skipped { color:var(--skip); }
+.wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; } code { font-size:.85em; word-break:break-all; }
+pre { white-space:pre-wrap; margin:.3rem 0 0; font-size:.8rem; color:var(--muted); }
+</style></head>
+<body><main>
+<h1>Order Desk rc1, db suite</h1>
+<div class="meta">Source: <code>rc1-db.xml</code> &middot; report made 2026-11-10 16:16 UTC
+ &middot; suite time 0.07 s</div>
+<div class="tiles">
+ <div class="tile">tests<b>8</b></div>
+ <div class="tile passed">passed<b>5</b></div>
+ <div class="tile failed">failed<b>3</b></div>
+ <div class="tile skipped">skipped<b>0</b></div>
+</div>
+<p>Recount agrees with the JUnit header and the pytest summary line.</p>
+<div class="wrap"><table>
+<thead><tr><th>Outcome</th><th>Test</th><th>Guards defect</th><th>Seconds</th></tr></thead>
+<tbody>
+<tr><td class='passed'>passed</td><td><code>tests.db.test_integrity::test_app_connection_enforces_foreign_keys</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.db.test_integrity::test_orphan_order_line_is_refused</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.db.test_integrity::test_no_foreign_key_or_integrity_problems_after_workload</code></td><td></td><td class='num'>0.010</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.db.test_integrity::test_unknown_status_cannot_be_stored</code></td><td></td><td class='num'>0.009</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.db.test_integrity::test_independent_recount_matches_stored_and_reported_totals</code><pre>AssertionError: assert [{&#x27;order&#x27;: 1,... 14394)}, ...] == []
+  
+  Left contains 7 more items, first extra item: {&#x27;order&#x27;: 1, &#x27;recount&#x27;: (999, 200, 1199), &#x27;stored&#x27;: (999, 199, 1198), &#x27;api&#x27;: (999, 199, 1198)}
+  Use -v to get more diff</pre></td><td>D1</td><td class='num'>0.010</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.db.test_integrity::test_line_totals_are_quantity_times_price</code></td><td></td><td class='num'>0.009</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.db.test_integrity::test_no_line_with_quantity_below_one_is_ever_stored</code><pre>assert 2 == 0</pre></td><td>D3</td><td class='num'>0.003</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.db.test_integrity::test_a_double_submit_leaves_one_order_row</code><pre>assert 2 == 1</pre></td><td>D5</td><td class='num'>0.003</td></tr>
+</tbody></table></div>
+</main></body></html>

@@ -1,0 +1,8 @@
+{
+  "note": "Provenance of reports/rc1-ui.* and reports/rc2-ui.*. tools/run_suites.py does not run the UI suite; it reads these files.",
+  "ran_by": "run separately in real Chromium on the same machine",
+  "date": "2026-11-10",
+  "python": "3.12",
+  "browser": "Chromium (Playwright)",
+  "pytest_exit_codes": "not recorded"
+}

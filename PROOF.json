@@ -1,0 +1,502 @@
+{
+  "project": "Order Desk, a self-initiated QA portfolio project",
+  "generated_at_utc": "2026-11-10T16:16:17Z",
+  "made_by_command": "python tools/run_suites.py",
+  "environment": {
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "os": "Darwin arm64"
+  },
+  "runs": {
+    "rc1-api": {
+      "command": "ORDERDESK_BUILD=rc1 python -I -B -m pytest -q -p no:cacheprovider tests/api --junitxml=reports/rc1-api.xml",
+      "pytest_exit_code": 1,
+      "pytest_summary_line": "12 failed, 55 passed in 0.23s",
+      "recount": {
+        "passed": 55,
+        "failed": 12,
+        "skipped": 0,
+        "total": 67
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "wall_clock_seconds": 0.35,
+      "pytest_suite_seconds": 0.221,
+      "failed_tests": [
+        "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+        "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409",
+        "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+        "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+        "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]",
+        "tests.api.test_page::test_customer_name_is_escaped_in_the_page",
+        "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once",
+        "tests.api.test_pagination::test_page_never_holds_more_than_per_page",
+        "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+      ],
+      "defect_guards": {
+        "D1": {
+          "tests": [
+            "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+            "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+            "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal"
+          ],
+          "passed": 0,
+          "failed": 3,
+          "skipped": 0
+        },
+        "D2": {
+          "tests": [
+            "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once",
+            "tests.api.test_pagination::test_page_never_holds_more_than_per_page"
+          ],
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0
+        },
+        "D3": {
+          "tests": [
+            "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+            "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+            "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]"
+          ],
+          "passed": 0,
+          "failed": 3,
+          "skipped": 0
+        },
+        "D4": {
+          "tests": [
+            "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D5": {
+          "tests": [
+            "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+            "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409"
+          ],
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0
+        },
+        "D6": {
+          "tests": [
+            "tests.api.test_page::test_customer_name_is_escaped_in_the_page"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        }
+      }
+    },
+    "rc1-db": {
+      "command": "ORDERDESK_BUILD=rc1 python -I -B -m pytest -q -p no:cacheprovider tests/db --junitxml=reports/rc1-db.xml",
+      "pytest_exit_code": 1,
+      "pytest_summary_line": "3 failed, 5 passed in 0.08s",
+      "recount": {
+        "passed": 5,
+        "failed": 3,
+        "skipped": 0,
+        "total": 8
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "wall_clock_seconds": 0.2,
+      "pytest_suite_seconds": 0.069,
+      "failed_tests": [
+        "tests.db.test_integrity::test_independent_recount_matches_stored_and_reported_totals",
+        "tests.db.test_integrity::test_no_line_with_quantity_below_one_is_ever_stored",
+        "tests.db.test_integrity::test_a_double_submit_leaves_one_order_row"
+      ],
+      "defect_guards": {
+        "D1": {
+          "tests": [
+            "tests.db.test_integrity::test_independent_recount_matches_stored_and_reported_totals"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D3": {
+          "tests": [
+            "tests.db.test_integrity::test_no_line_with_quantity_below_one_is_ever_stored"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D5": {
+          "tests": [
+            "tests.db.test_integrity::test_a_double_submit_leaves_one_order_row"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        }
+      }
+    },
+    "rc2-api": {
+      "command": "ORDERDESK_BUILD=rc2 python -I -B -m pytest -q -p no:cacheprovider tests/api --junitxml=reports/rc2-api.xml",
+      "pytest_exit_code": 0,
+      "pytest_summary_line": "67 passed in 0.20s",
+      "recount": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "total": 67
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "wall_clock_seconds": 0.32,
+      "pytest_suite_seconds": 0.195,
+      "failed_tests": [],
+      "defect_guards": {
+        "D1": {
+          "tests": [
+            "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+            "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+            "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal"
+          ],
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D2": {
+          "tests": [
+            "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once",
+            "tests.api.test_pagination::test_page_never_holds_more_than_per_page"
+          ],
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D3": {
+          "tests": [
+            "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+            "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+            "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]"
+          ],
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D4": {
+          "tests": [
+            "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D5": {
+          "tests": [
+            "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+            "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409"
+          ],
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D6": {
+          "tests": [
+            "tests.api.test_page::test_customer_name_is_escaped_in_the_page"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "rc2-db": {
+      "command": "ORDERDESK_BUILD=rc2 python -I -B -m pytest -q -p no:cacheprovider tests/db --junitxml=reports/rc2-db.xml",
+      "pytest_exit_code": 0,
+      "pytest_summary_line": "8 passed in 0.06s",
+      "recount": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "total": 8
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "wall_clock_seconds": 0.18,
+      "pytest_suite_seconds": 0.055,
+      "failed_tests": [],
+      "defect_guards": {
+        "D1": {
+          "tests": [
+            "tests.db.test_integrity::test_independent_recount_matches_stored_and_reported_totals"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D3": {
+          "tests": [
+            "tests.db.test_integrity::test_no_line_with_quantity_below_one_is_ever_stored"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D5": {
+          "tests": [
+            "tests.db.test_integrity::test_a_double_submit_leaves_one_order_row"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "rc2-tools": {
+      "command": "ORDERDESK_BUILD=rc2 python -I -B -m pytest -q -p no:cacheprovider tests/tools --junitxml=reports/rc2-tools.xml",
+      "pytest_exit_code": 0,
+      "pytest_summary_line": "6 passed in 0.02s",
+      "recount": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "total": 6
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "wall_clock_seconds": 0.13,
+      "pytest_suite_seconds": 0.015,
+      "failed_tests": [],
+      "defect_guards": {}
+    }
+  },
+  "defects": {
+    "D1": {
+      "caught_by": [
+        "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+        "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal",
+        "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+        "tests.db.test_integrity::test_independent_recount_matches_stored_and_reported_totals"
+      ],
+      "failed_on_rc1": 4,
+      "failed_on_rc2": 0
+    },
+    "D2": {
+      "caught_by": [
+        "tests.api.test_pagination::test_page_never_holds_more_than_per_page",
+        "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once"
+      ],
+      "failed_on_rc1": 2,
+      "failed_on_rc2": 0
+    },
+    "D3": {
+      "caught_by": [
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]",
+        "tests.db.test_integrity::test_no_line_with_quantity_below_one_is_ever_stored"
+      ],
+      "failed_on_rc1": 4,
+      "failed_on_rc2": 0
+    },
+    "D4": {
+      "caught_by": [
+        "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+      ],
+      "failed_on_rc1": 1,
+      "failed_on_rc2": 0
+    },
+    "D5": {
+      "caught_by": [
+        "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+        "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409",
+        "tests.db.test_integrity::test_a_double_submit_leaves_one_order_row"
+      ],
+      "failed_on_rc1": 3,
+      "failed_on_rc2": 0
+    },
+    "D6": {
+      "caught_by": [
+        "tests.api.test_page::test_customer_name_is_escaped_in_the_page"
+      ],
+      "failed_on_rc1": 1,
+      "failed_on_rc2": 0
+    }
+  },
+  "checks": {
+    "every_count_recounted_and_agrees": true,
+    "rc2_api_and_db_all_pass": true,
+    "rc1_failures_are_exactly_the_defect_guard_tests": true,
+    "every_defect_caught_on_rc1": true,
+    "rc1_ui_failures_are_all_defect_guards": true,
+    "rc2_ui_all_pass": true
+  },
+  "ui_suite": {
+    "status": "run",
+    "ran_by": "run separately in real Chromium on the same machine",
+    "date": "2026-11-10",
+    "browser": "Chromium (Playwright)",
+    "provenance_file": "reports/ui-run.json",
+    "rc1": {
+      "command": "not run by this script; results read from reports/rc1-ui.xml",
+      "pytest_summary_line": "5 failed, 4 passed in 20.35s",
+      "recount": {
+        "passed": 4,
+        "failed": 5,
+        "skipped": 0,
+        "total": 9
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "pytest_suite_seconds": 20.326,
+      "failed_tests": [
+        "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat",
+        "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing",
+        "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text",
+        "tests.ui.test_ui::test_double_click_on_create_makes_one_order",
+        "tests.ui.test_ui::test_paging_shows_every_order_once"
+      ],
+      "defect_guards": {
+        "D1": {
+          "tests": [
+            "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D2": {
+          "tests": [
+            "tests.ui.test_ui::test_paging_shows_every_order_once"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D3": {
+          "tests": [
+            "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D5": {
+          "tests": [
+            "tests.ui.test_ui::test_double_click_on_create_makes_one_order"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "D6": {
+          "tests": [
+            "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text"
+          ],
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      "failures_mapped_to_defects": {
+        "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat": "D1",
+        "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing": "D3",
+        "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text": "D6",
+        "tests.ui.test_ui::test_double_click_on_create_makes_one_order": "D5",
+        "tests.ui.test_ui::test_paging_shows_every_order_once": "D2"
+      }
+    },
+    "rc2": {
+      "command": "not run by this script; results read from reports/rc2-ui.xml",
+      "pytest_summary_line": "9 passed in 6.55s",
+      "recount": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "total": 9
+      },
+      "recount_agrees": true,
+      "recount_problems": [],
+      "pytest_suite_seconds": 5.762,
+      "failed_tests": [],
+      "defect_guards": {
+        "D1": {
+          "tests": [
+            "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D2": {
+          "tests": [
+            "tests.ui.test_ui::test_paging_shows_every_order_once"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D3": {
+          "tests": [
+            "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D5": {
+          "tests": [
+            "tests.ui.test_ui::test_double_click_on_create_makes_one_order"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "D6": {
+          "tests": [
+            "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text"
+          ],
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "failures_mapped_to_defects": {}
+    },
+    "defects_with_no_failing_ui_guard_on_rc1": [
+      "D4"
+    ]
+  },
+  "ui_suite_note": "tests/ui (9 Playwright tests) needs a machine where Chromium can start, so tools/run_suites.py never runs it; run with: ORDERDESK_BUILD=rc2 python -m pytest tests/ui",
+  "sha256": {
+    ".github/workflows/tests.yml": "f4adc74d29ca83f6e474279af505cf46729bd04f0533bed67b9453dfdaf77f60",
+    "app/orderdesk/__init__.py": "1277de363320e63289ac5d8636f6046ede3f923675b38e0e52d1a461700821f1",
+    "app/orderdesk/__main__.py": "f5b846ad2d267bf4bf5ce76937c44905ca3974abca06e984a8491a964c33db63",
+    "app/orderdesk/app.py": "9493a269a0ea69e0bccf1dc52f0b046fa75712ad822878c98d5bb42a76ca12f0",
+    "app/orderdesk/page.py": "3fc4b51b39713d5d9acb721b253e5eace01333fb7a89b8841925736676cdf0fd",
+    "app/orderdesk/server.py": "aae149765a03d630d72e5913f1d80debf81371e6b7ce96cbd48ae0bef2f5841d",
+    "app/orderdesk/store.py": "feee21738bebd9d5c2683b458b407d4f2a9986a562b5e7dc9cfa8124bd15450c",
+    "pytest.ini": "739d9d53753028be477cf6171d5d816daabf435cd5fe38bb217cc3357d561f44",
+    "qa/sessions/common.py": "fd77ad489679d3188c91a9ff3de7178bf4df99f4f70e0276f4ee11c96a5254cc",
+    "qa/sessions/exploratory_session.py": "12f6d35fc7b86bd2b456bd09840706b18c558d110a8051eefb9ecfcc397d09be",
+    "qa/sessions/reproduce_bugs.py": "2060a9cb3622f64e4751f23d59e027b8bef5f8d0332cd2054383d63c164ef844",
+    "tests/api/test_contract.py": "48e94d42ad47c810e14a9706af2c655f28c7b3e69e885d145d3bb24a33daef88",
+    "tests/api/test_customers_products.py": "ce13645d85416ddfb3167bbdc8cc413b66a53ce8972e2bf1e73b383f6d354044",
+    "tests/api/test_idempotency.py": "934020842d53122c3267e2cc3f34f7890a22dca7f99f7aa876a1c9e169827c53",
+    "tests/api/test_orders.py": "725c7b68440a129c66bfc09a47458227d0f45fc29e07d78200ceded867ef64c8",
+    "tests/api/test_page.py": "1dd742855a09cf4b9158db1d79edd990f4288422766dab7bd167b18c844e6049",
+    "tests/api/test_pagination.py": "399eb652c4adcb5f428c0d29473a2e44aa15b2d5949451901bf2f677a84ff6df",
+    "tests/api/test_status.py": "6cb7e32906b6854657e11da467f28b0c410032426b36acac412914f5e25e9852",
+    "tests/conftest.py": "84c4319e6c7efe667c02c591ff4524a9a22a0572ed89df71addb221d9f82c618",
+    "tests/db/test_integrity.py": "91fac0a317812dbccb06fe76cccc4faddbe53232f97e4558abd091f41c457fa2",
+    "tests/tools/test_recount.py": "cd94ed839bd497e9cab8f0fab9bc80b0c52f9998cd2bcdb90a5d2d471fed7222",
+    "tests/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/ui/conftest.py": "dc286308edb4bd4cf49b7d7366e5524b0f63fbe30088f542b59af08aa96a6873",
+    "tests/ui/pages.py": "65b76e2f32d8f72f6f1abd386a300f07a68972d060ada89eed3260516b843979",
+    "tests/ui/test_ui.py": "3e71850cb23a58ba34c3ac972c874b3b3c05bb48ecf4933f81e60dc05d9069ab",
+    "tools/recount.py": "b21d72af1c07773135f521fe352d4796eb9dfccb0ff7cca8ce53accb9651cb9c",
+    "tools/report.py": "08be9f86bc31ab936c42d617203fa9f5c1ac1380987539ab5b9d7533b8984e95",
+    "tools/run_suites.py": "452ff1e72aa7ef5607e7c2989d595d34dc9b5df0a253e243e94ff69d20f519e6"
+  }
+}

@@ -1,0 +1,225 @@
+......................FF...FFF......FFF......F.FF..........F.......      [100%]
+=================================== FAILURES ===================================
+_____________________ test_same_key_twice_makes_one_order ______________________
+
+client = <httpx.Client object at 0x107219820>
+body = {'customer_id': 1, 'lines': [{'product_id': 1, 'quantity': 1}]}
+
+    @pytest.mark.defect("D5")
+    def test_same_key_twice_makes_one_order(client, body):
+        """TC-25: guards defect D5. The second call replays the first answer."""
+        first = post(client, body, key="form-7f3a")
+        second = post(client, body, key="form-7f3a")
+        assert first.status_code == 201
+>       assert second.status_code == 200
+E       assert 201 == 200
+E        +  where 201 = <Response [201 Created]>.status_code
+
+tests/api/test_idempotency.py:21: AssertionError
+_________________ test_same_key_with_a_different_order_is_409 __________________
+
+client = <httpx.Client object at 0x10717c950>
+body = {'customer_id': 1, 'lines': [{'product_id': 1, 'quantity': 1}]}
+seed = <conftest.Seed object at 0x10717ca40>
+
+    @pytest.mark.defect("D5")
+    def test_same_key_with_a_different_order_is_409(client, body, seed):
+        """TC-25: guards defect D5. A reused key must not silently create a different order."""
+        post(client, body, key="form-7f3a")
+        other = dict(body, lines=[{"product_id": body["lines"][0]["product_id"], "quantity": 5}])
+        res = post(client, other, key="form-7f3a")
+>       assert res.status_code == 409
+E       assert 201 == 409
+E        +  where 201 = <Response [201 Created]>.status_code
+
+tests/api/test_idempotency.py:33: AssertionError
+_____________ test_vat_is_rounded_to_nearest_penny_on_the_subtotal _____________
+
+seed = <conftest.Seed object at 0x10721ab70>
+
+    @pytest.mark.defect("D1")
+    def test_vat_is_rounded_to_nearest_penny_on_the_subtotal(seed):
+        """TC-12: 999p -> VAT 199.8p rounds to 200p, total 1199p. Guards defect D1."""
+        order = seed.order(seed.customer(), (seed.product(999), 1))
+>       assert order["vat_pence"] == 200
+E       assert 199 == 200
+
+tests/api/test_orders.py:30: AssertionError
+_____________ test_vat_rounds_down_below_and_up_above_half_a_penny _____________
+
+seed = <conftest.Seed object at 0x1072180b0>
+
+    @pytest.mark.defect("D1")
+    def test_vat_rounds_down_below_and_up_above_half_a_penny(seed):
+        """TC-12: 2p -> 0.4p VAT rounds to 0p; 3p -> 0.6p rounds to 1p. Guards defect D1.
+    
+        At a 20% rate VAT is always a whole number of fifths of a penny, so an exact
+        half penny cannot happen; these two cases pin both sides of the rounding.
+        """
+        customer = seed.customer()
+        down = seed.order(customer, (seed.product(2), 1))
+        up = seed.order(customer, (seed.product(3), 1))
+>       assert (down["vat_pence"], up["vat_pence"]) == (0, 1)
+E       assert (0, 0) == (0, 1)
+E         
+E         At index 1 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/api/test_orders.py:44: AssertionError
+_________ test_vat_over_many_lines_is_worked_out_once_on_the_subtotal __________
+
+seed = <conftest.Seed object at 0x10714e930>
+
+    @pytest.mark.defect("D1")
+    def test_vat_over_many_lines_is_worked_out_once_on_the_subtotal(seed):
+        """TC-12: three lines of 333p: subtotal 999p, VAT 200p, worked out once. Guards defect D1."""
+        customer = seed.customer()
+        order = seed.order(customer, (seed.product(333), 1), (seed.product(333), 1), (seed.product(333), 1))
+>       assert (order["subtotal_pence"], order["vat_pence"], order["total_pence"]) == (999, 200, 1199)
+E       assert (999, 198, 1197) == (999, 200, 1199)
+E         
+E         At index 1 diff: 198 != 200
+E         Use -v to get more diff
+
+tests/api/test_orders.py:52: AssertionError
+________________ test_quantity_outside_1_to_999_is_rejected[0] _________________
+
+client = <httpx.Client object at 0x10720d670>
+seed = <conftest.Seed object at 0x10720d610>, quantity = 0
+
+    @pytest.mark.defect("D3")
+    @pytest.mark.parametrize("quantity", [0, -1, 1000])
+    def test_quantity_outside_1_to_999_is_rejected(client, seed, quantity):
+        """TC-15: guards defect D3. A negative line would lower the bill."""
+        customer, product = seed.customer(), seed.product(1000)
+        res = client.post("/api/orders", json={"customer_id": customer["id"],
+                                               "lines": [{"product_id": product["id"], "quantity": quantity}]})
+>       assert res.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+
+tests/api/test_orders.py:88: AssertionError
+________________ test_quantity_outside_1_to_999_is_rejected[-1] ________________
+
+client = <httpx.Client object at 0x10720e3f0>
+seed = <conftest.Seed object at 0x10720c4a0>, quantity = -1
+
+    @pytest.mark.defect("D3")
+    @pytest.mark.parametrize("quantity", [0, -1, 1000])
+    def test_quantity_outside_1_to_999_is_rejected(client, seed, quantity):
+        """TC-15: guards defect D3. A negative line would lower the bill."""
+        customer, product = seed.customer(), seed.product(1000)
+        res = client.post("/api/orders", json={"customer_id": customer["id"],
+                                               "lines": [{"product_id": product["id"], "quantity": quantity}]})
+>       assert res.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+
+tests/api/test_orders.py:88: AssertionError
+_______________ test_quantity_outside_1_to_999_is_rejected[1000] _______________
+
+client = <httpx.Client object at 0x10720f5f0>
+seed = <conftest.Seed object at 0x10720cd70>, quantity = 1000
+
+    @pytest.mark.defect("D3")
+    @pytest.mark.parametrize("quantity", [0, -1, 1000])
+    def test_quantity_outside_1_to_999_is_rejected(client, seed, quantity):
+        """TC-15: guards defect D3. A negative line would lower the bill."""
+        customer, product = seed.customer(), seed.product(1000)
+        res = client.post("/api/orders", json={"customer_id": customer["id"],
+                                               "lines": [{"product_id": product["id"], "quantity": quantity}]})
+>       assert res.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+
+tests/api/test_orders.py:88: AssertionError
+__________________ test_customer_name_is_escaped_in_the_page ___________________
+
+client = <httpx.Client object at 0x107233530>
+seed = <conftest.Seed object at 0x1072333e0>
+
+    @pytest.mark.defect("D6")
+    def test_customer_name_is_escaped_in_the_page(client, seed):
+        """TC-27: guards defect D6. A name is data, never markup."""
+        seed.customer(name=NASTY)
+        html = client.get("/").text
+>       assert NASTY not in html
+E       assert '<img src=x ...pwned=1">Ada' not in '<!doctype h...>\n</html>\n'
+E         
+E         '<img src=x onerror...ndow.__pwned=1">Ada' is contained here:
+E           customer"><img src=x onerror="window.__pwned=1">Ada <small>customer1@example.com</small></li></ul>
+E           
+E           <script>
+E           const PER_PAGE = 10;
+E           const NEXT_ACTIONS = { new: ["paid", "cancelled"], paid: ["shipped", "cancelled"], shipped: [], cancelled: [] };...
+E         
+E         ...Full output truncated (94 lines hidden), use '-vv' to show
+
+tests/api/test_page.py:20: AssertionError
+___________ test_walking_all_pages_returns_every_order_exactly_once ____________
+
+client = <httpx.Client object at 0x107233320>
+twelve_orders = [1, 2, 3, 4, 5, 6, ...]
+
+    @pytest.mark.defect("D2")
+    def test_walking_all_pages_returns_every_order_exactly_once(client, twelve_orders):
+        """TC-22: guards defect D2. 12 orders, 5 per page: no order repeated, none missing."""
+        seen, page = [], 1
+        while True:
+            body, ids = page_ids(client, page, 5)
+            seen += ids
+            if not body["has_next"]:
+                break
+            page += 1
+>       assert len(seen) == len(set(seen)), f"repeated orders across pages: {seen}"
+E       AssertionError: repeated orders across pages: [12, 11, 10, 9, 8, 7, 7, 6, 5, 4, 3, 2, 2, 1]
+E       assert 14 == 12
+E        +  where 14 = len([12, 11, 10, 9, 8, 7, ...])
+E        +  and   12 = len({1, 2, 3, 4, 5, 6, ...})
+E        +    where {1, 2, 3, 4, 5, 6, ...} = set([12, 11, 10, 9, 8, 7, ...])
+
+tests/api/test_pagination.py:27: AssertionError
+___________________ test_page_never_holds_more_than_per_page ___________________
+
+client = <httpx.Client object at 0x107233f80>
+twelve_orders = [1, 2, 3, 4, 5, 6, ...]
+
+    @pytest.mark.defect("D2")
+    def test_page_never_holds_more_than_per_page(client, twelve_orders):
+        """TC-22: guards defect D2."""
+        body, ids = page_ids(client, 1, 5)
+>       assert len(ids) == 5
+E       assert 6 == 5
+E        +  where 6 = len([12, 11, 10, 9, 8, 7])
+
+tests/api/test_pagination.py:36: AssertionError
+____________________ test_shipped_order_cannot_be_cancelled ____________________
+
+client = <httpx.Client object at 0x107232720>
+order = {'id': 1, 'customer_id': 1, 'customer_name': 'Ada Lovelace', 'status': 'new', ...}
+
+    @pytest.mark.defect("D4")
+    def test_shipped_order_cannot_be_cancelled(client, order):
+        """TC-20: guards defect D4. Once goods have left, cancel must be refused."""
+        move(client, order, "paid")
+        move(client, order, "shipped")
+        res = move(client, order, "cancelled")
+>       assert res.status_code == 409
+E       assert 200 == 409
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/api/test_status.py:35: AssertionError
+=========================== short test summary info ============================
+FAILED tests/api/test_idempotency.py::test_same_key_twice_makes_one_order - a...
+FAILED tests/api/test_idempotency.py::test_same_key_with_a_different_order_is_409
+FAILED tests/api/test_orders.py::test_vat_is_rounded_to_nearest_penny_on_the_subtotal
+FAILED tests/api/test_orders.py::test_vat_rounds_down_below_and_up_above_half_a_penny
+FAILED tests/api/test_orders.py::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal
+FAILED tests/api/test_orders.py::test_quantity_outside_1_to_999_is_rejected[0]
+FAILED tests/api/test_orders.py::test_quantity_outside_1_to_999_is_rejected[-1]
+FAILED tests/api/test_orders.py::test_quantity_outside_1_to_999_is_rejected[1000]
+FAILED tests/api/test_page.py::test_customer_name_is_escaped_in_the_page - as...
+FAILED tests/api/test_pagination.py::test_walking_all_pages_returns_every_order_exactly_once
+FAILED tests/api/test_pagination.py::test_page_never_holds_more_than_per_page
+FAILED tests/api/test_status.py::test_shipped_order_cannot_be_cancelled - ass...
+12 failed, 55 passed in 0.23s

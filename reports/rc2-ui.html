@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Desk rc2, ui suite</title><style>
+:root { --bg:#fff; --fg:#1d2733; --muted:#5b6b7c; --line:#d5dde6; --pass:#1f7a3a; --fail:#b3261e; --skip:#8a6d00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14191f; --fg:#e4e9ef; --muted:#9fb0c2; --line:#2c3642;
+  --pass:#5cc27a; --fail:#ff8a80; --skip:#e0c050; } }
+body { background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; margin:0; padding:1.2rem 1rem; }
+main { max-width: 64rem; margin: 0 auto; } h1 { font-size:1.3rem; margin:0 0 .2rem; }
+.meta { color:var(--muted); margin-bottom:1rem; }
+.tiles { display:flex; flex-wrap:wrap; gap:.8rem; margin-bottom:1rem; }
+.tile { border:1px solid var(--line); border-radius:.4rem; padding:.5rem .9rem; min-width:6rem; }
+.tile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums; }
+.passed { color:var(--pass); } .failed { color:var(--fail); } .skipped { color:var(--skip); }
+.wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; } code { font-size:.85em; word-break:break-all; }
+pre { white-space:pre-wrap; margin:.3rem 0 0; font-size:.8rem; color:var(--muted); }
+</style></head>
+<body><main>
+<h1>Order Desk rc2, ui suite</h1>
+<div class="meta">Source: <code>rc2-ui.xml</code> &middot; report made 2026-11-10 16:16 UTC
+ &middot; suite time 5.76 s</div>
+<div class="tiles">
+ <div class="tile">tests<b>9</b></div>
+ <div class="tile passed">passed<b>9</b></div>
+ <div class="tile failed">failed<b>0</b></div>
+ <div class="tile skipped">skipped<b>0</b></div>
+</div>
+<p>Recount agrees with the JUnit header and the pytest summary line.</p>
+<div class="wrap"><table>
+<thead><tr><th>Outcome</th><th>Test</th><th>Guards defect</th><th>Seconds</th></tr></thead>
+<tbody>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_page_loads_with_build_and_empty_list</code></td><td></td><td class='num'>0.771</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_create_order_shows_it_in_the_list</code></td><td></td><td class='num'>0.663</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_total_on_screen_uses_rounded_vat</code></td><td>D1</td><td class='num'>0.637</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_status_buttons_follow_the_flow</code></td><td></td><td class='num'>0.646</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_cancel_a_new_order</code></td><td></td><td class='num'>0.600</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing</code></td><td>D3</td><td class='num'>0.601</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text</code></td><td>D6</td><td class='num'>0.540</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_double_click_on_create_makes_one_order</code></td><td>D5</td><td class='num'>0.669</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.ui.test_ui::test_paging_shows_every_order_once</code></td><td>D2</td><td class='num'>0.623</td></tr>
+</tbody></table></div>
+</main></body></html>

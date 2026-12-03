@@ -1,0 +1,90 @@
+{
+  "file": "reports/rc1-api.xml",
+  "counts": {
+    "passed": 55,
+    "failed": 12,
+    "skipped": 0,
+    "total": 67
+  },
+  "junit_header": {
+    "total": 67,
+    "failed": 12,
+    "skipped": 0,
+    "passed": 55
+  },
+  "pytest_line": "12 failed, 55 passed in 0.23s",
+  "suite_time_s": 0.221,
+  "sum_case_time_s": 0.157,
+  "defect_guards": {
+    "D1": {
+      "tests": [
+        "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+        "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+        "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal"
+      ],
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "D2": {
+      "tests": [
+        "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once",
+        "tests.api.test_pagination::test_page_never_holds_more_than_per_page"
+      ],
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "D3": {
+      "tests": [
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]"
+      ],
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "D4": {
+      "tests": [
+        "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "D5": {
+      "tests": [
+        "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+        "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409"
+      ],
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "D6": {
+      "tests": [
+        "tests.api.test_page::test_customer_name_is_escaped_in_the_page"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "failed_tests": [
+    "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+    "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409",
+    "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+    "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+    "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal",
+    "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+    "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+    "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]",
+    "tests.api.test_page::test_customer_name_is_escaped_in_the_page",
+    "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once",
+    "tests.api.test_pagination::test_page_never_holds_more_than_per_page",
+    "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+  ],
+  "agrees": true,
+  "problems": []
+}

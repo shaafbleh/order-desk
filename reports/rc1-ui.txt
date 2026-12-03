@@ -1,0 +1,130 @@
+..F..FFFF                                                                [100%]
+=================================== FAILURES ===================================
+____________________ test_total_on_screen_uses_rounded_vat _____________________
+
+desk = <ui.pages.OrderDeskPage object at 0x1093ce6f0>
+shop = {'ada': {'id': 1, 'name': 'Ada Lovelace', 'email': 'customer1@example.com'}, 'grace': {'id': 2, 'name': 'Grace Hopper'...namel mug', 'unit_price_pence': 999}, 'tea': {'id': 2, 'sku': 'TEA-250', 'name': 'Loose tea', 'unit_price_pence': 650}}
+client = <httpx.Client object at 0x109416420>
+
+    @pytest.mark.defect("D1")
+    def test_total_on_screen_uses_rounded_vat(desk, shop, client):
+        """TC-36: guards defect D1 where the owner sees it. 1 x 999p -> 1199p."""
+        desk.open()
+        desk.create_order("Ada Lovelace", label(shop["mug"]), 1)
+        expect(desk.message).to_contain_text("created")
+        order_id = client.get("/api/orders").json()["items"][0]["id"]
+>       expect(desk.total_of(order_id)).to_have_text("£11.99")
+E       AssertionError: Locator expected to have text '£11.99'
+E       Actual value: £11.98 
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator("[data-testid=\"order-row\"][data-order-id=\"1\"]").get_by_test_id("total")
+E           14 × locator resolved to <td class="money" data-testid="total">£11.98</td>
+E              - unexpected value "£11.98"
+E       
+E       Aria snapshot:
+E       - cell "£11.98"
+
+tests/ui/test_ui.py:55: AssertionError
+_____________ test_quantity_zero_shows_an_error_and_saves_nothing ______________
+
+desk = <ui.pages.OrderDeskPage object at 0x109452420>
+shop = {'ada': {'id': 1, 'name': 'Ada Lovelace', 'email': 'customer1@example.com'}, 'grace': {'id': 2, 'name': 'Grace Hopper'...namel mug', 'unit_price_pence': 999}, 'tea': {'id': 2, 'sku': 'TEA-250', 'name': 'Loose tea', 'unit_price_pence': 650}}
+client = <httpx.Client object at 0x1094890a0>
+
+    @pytest.mark.defect("D3")
+    def test_quantity_zero_shows_an_error_and_saves_nothing(desk, shop, client):
+        """TC-39: guards defect D3. The page has no min= on the field; the server is the guard."""
+        desk.open()
+        desk.create_order("Ada Lovelace", label(shop["mug"]), 0)
+>       expect(desk.message).to_have_text("quantity must be a whole number from 1 to 999")
+E       AssertionError: Locator expected to have text 'quantity must be a whole number from 1 to 999'
+E       Actual value: Order #1 created, total £0.00 
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for get_by_test_id("message")
+E           2 × locator resolved to <div id="message" role="status" data-testid="message"></div>
+E             - unexpected value ""
+E           12 × locator resolved to <div class="" id="message" role="status" data-testid="message">Order #1 created, total £0.00</div>
+E              - unexpected value "Order #1 created, total £0.00"
+E       
+E       Aria snapshot:
+E       - status: "Order #1 created, total £0.00"
+
+tests/ui/test_ui.py:85: AssertionError
+________________ test_customer_name_with_html_is_shown_as_text _________________
+
+desk = <ui.pages.OrderDeskPage object at 0x109453890>
+seed = <conftest.Seed object at 0x109450350>
+shop = {'ada': {'id': 1, 'name': 'Ada Lovelace', 'email': 'customer1@example.com'}, 'grace': {'id': 2, 'name': 'Grace Hopper'...namel mug', 'unit_price_pence': 999}, 'tea': {'id': 2, 'sku': 'TEA-250', 'name': 'Loose tea', 'unit_price_pence': 650}}
+
+    @pytest.mark.defect("D6")
+    def test_customer_name_with_html_is_shown_as_text(desk, seed, shop):
+        """TC-40: guards defect D6. The name must show as typed and must not run."""
+        nasty = seed.customer(name=NASTY)
+        seed.order(nasty, (shop["mug"], 1))
+        desk.open()
+>       expect(desk.customer_items().filter(has_text="window.__pwned")).to_have_count(1)
+E       AssertionError: Locator expected to have count '1'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for get_by_test_id("customer").filter(has_text="window.__pwned")
+E           14 × locator resolved to 0 elements
+E              - unexpected value "0"
+
+tests/ui/test_ui.py:96: AssertionError
+_________________ test_double_click_on_create_makes_one_order __________________
+
+desk = <ui.pages.OrderDeskPage object at 0x109452cc0>
+shop = {'ada': {'id': 1, 'name': 'Ada Lovelace', 'email': 'customer1@example.com'}, 'grace': {'id': 2, 'name': 'Grace Hopper'...namel mug', 'unit_price_pence': 999}, 'tea': {'id': 2, 'sku': 'TEA-250', 'name': 'Loose tea', 'unit_price_pence': 650}}
+client = <httpx.Client object at 0x109414710>
+
+    @pytest.mark.defect("D5")
+    def test_double_click_on_create_makes_one_order(desk, shop, client):
+        """TC-41: guards defect D5. Both clicks carry the same Idempotency-Key."""
+        desk.open()
+        desk.fill_order("Ada Lovelace", label(shop["mug"]), 1)
+        statuses = []
+        desk.page.on("response", lambda r: statuses.append(r.status)
+                     if r.request.method == "POST" and r.url.endswith("/api/orders") else None)
+        desk.create_button.dblclick()
+        for _ in range(100):                      # up to 5 s for both answers to arrive
+            if len(statuses) >= 2:
+                break
+            desk.page.wait_for_timeout(50)
+        assert len(statuses) == 2, f"the double click sent {len(statuses)} request(s), not 2"
+>       assert sorted(statuses) == [200, 201]     # one created, one replayed
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert [201, 201] == [200, 201]
+E         
+E         At index 0 diff: 201 != 200
+E         Use -v to get more diff
+
+tests/ui/test_ui.py:117: AssertionError
+______________________ test_paging_shows_every_order_once ______________________
+
+desk = <ui.pages.OrderDeskPage object at 0x109414140>
+shop = {'ada': {'id': 1, 'name': 'Ada Lovelace', 'email': 'customer1@example.com'}, 'grace': {'id': 2, 'name': 'Grace Hopper'...namel mug', 'unit_price_pence': 999}, 'tea': {'id': 2, 'sku': 'TEA-250', 'name': 'Loose tea', 'unit_price_pence': 650}}
+seed = <conftest.Seed object at 0x109489d60>
+
+    @pytest.mark.defect("D2")
+    def test_paging_shows_every_order_once(desk, shop, seed):
+        """TC-42: guards defect D2. 12 orders at 10 a page: 10 then 2, no repeats."""
+        made = [seed.order(shop["ada"], (shop["tea"], 1))["id"] for _ in range(12)]
+        desk.open()
+        first = desk.visible_order_ids()
+        desk.next_page()
+        second = desk.visible_order_ids()
+>       assert len(first) == 10
+E       assert 11 == 10
+E        +  where 11 = len([12, 11, 10, 9, 8, 7, ...])
+
+tests/ui/test_ui.py:132: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_ui.py::test_total_on_screen_uses_rounded_vat - Assertion...
+FAILED tests/ui/test_ui.py::test_quantity_zero_shows_an_error_and_saves_nothing
+FAILED tests/ui/test_ui.py::test_customer_name_with_html_is_shown_as_text - A...
+FAILED tests/ui/test_ui.py::test_double_click_on_create_makes_one_order - ass...
+FAILED tests/ui/test_ui.py::test_paging_shows_every_order_once - assert 11 == 10
+5 failed, 4 passed in 20.35s

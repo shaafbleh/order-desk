@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="8" time="0.069" timestamp="2026-11-10T16:16:16.738275+00:00"><testcase classname="tests.db.test_integrity" name="test_app_connection_enforces_foreign_keys" time="0.002" /><testcase classname="tests.db.test_integrity" name="test_orphan_order_line_is_refused" time="0.002" /><testcase classname="tests.db.test_integrity" name="test_no_foreign_key_or_integrity_problems_after_workload" time="0.010" /><testcase classname="tests.db.test_integrity" name="test_unknown_status_cannot_be_stored" time="0.009" /><testcase classname="tests.db.test_integrity" name="test_independent_recount_matches_stored_and_reported_totals" time="0.010"><properties><property name="defect" value="D1" /></properties><failure message="AssertionError: assert [{'order': 1,... 14394)}, ...] == []&#10;  &#10;  Left contains 7 more items, first extra item: {'order': 1, 'recount': (999, 200, 1199), 'stored': (999, 199, 1198), 'api': (999, 199, 1198)}&#10;  Use -v to get more diff">app = &lt;orderdesk.app.OrderDesk object at 0x108fc7ce0&gt;
+client = &lt;httpx.Client object at 0x108fc6750&gt;
+workload = [{'id': 1, 'customer_id': 1, 'customer_name': 'Ada', 'status': 'new', ...}, {'id': 2, 'customer_id': 2, 'customer_name...name': 'Grace', 'status': 'new', ...}, {'id': 6, 'customer_id': 3, 'customer_name': 'Alan', 'status': 'new', ...}, ...]
+
+    @pytest.mark.defect("D1")
+    def test_independent_recount_matches_stored_and_reported_totals(app, client, workload):
+        """TC-30: guards defect D1. SQL recount == stored totals == what the API reports."""
+        with readonly(app) as conn:
+            rows = [dict(r) for r in conn.execute(RECOUNT_SQL)]
+        assert len(rows) == len(workload)
+        mismatches = []
+        for row in rows:
+            api = client.get(f"/api/orders/{row['id']}").json()
+            recount = (row["re_subtotal"], row["re_vat"], row["re_total"])
+            stored = (row["subtotal_pence"], row["vat_pence"], row["total_pence"])
+            reported = (api["subtotal_pence"], api["vat_pence"], api["total_pence"])
+            if not recount == stored == reported:
+                mismatches.append({"order": row["id"], "recount": recount, "stored": stored, "api": reported})
+&gt;       assert mismatches == []
+E       AssertionError: assert [{'order': 1,... 14394)}, ...] == []
+E         
+E         Left contains 7 more items, first extra item: {'order': 1, 'recount': (999, 200, 1199), 'stored': (999, 199, 1198), 'api': (999, 199, 1198)}
+E         Use -v to get more diff
+
+tests/db/test_integrity.py:90: AssertionError</failure></testcase><testcase classname="tests.db.test_integrity" name="test_line_totals_are_quantity_times_price" time="0.009" /><testcase classname="tests.db.test_integrity" name="test_no_line_with_quantity_below_one_is_ever_stored" time="0.003"><properties><property name="defect" value="D3" /></properties><failure message="assert 2 == 0">app = &lt;orderdesk.app.OrderDesk object at 0x108f8daf0&gt;
+client = &lt;httpx.Client object at 0x108f8db50&gt;
+seed = &lt;conftest.Seed object at 0x108f8f7a0&gt;
+
+    @pytest.mark.defect("D3")
+    def test_no_line_with_quantity_below_one_is_ever_stored(app, client, seed):
+        """TC-32: guards defect D3 from the storage side, whatever the API answered."""
+        customer, product = seed.customer(), seed.product(1000)
+        for quantity in (0, -3):
+            client.post("/api/orders", json={"customer_id": customer["id"],
+                                             "lines": [{"product_id": product["id"], "quantity": quantity}]})
+        with readonly(app) as conn:
+&gt;           assert conn.execute("SELECT COUNT(*) FROM order_lines WHERE quantity &lt; 1").fetchone()[0] == 0
+E           assert 2 == 0
+
+tests/db/test_integrity.py:109: AssertionError</failure></testcase><testcase classname="tests.db.test_integrity" name="test_a_double_submit_leaves_one_order_row" time="0.003"><properties><property name="defect" value="D5" /></properties><failure message="assert 2 == 1">app = &lt;orderdesk.app.OrderDesk object at 0x108f8e420&gt;
+client = &lt;httpx.Client object at 0x108f8d6d0&gt;
+seed = &lt;conftest.Seed object at 0x108f8eb10&gt;
+
+    @pytest.mark.defect("D5")
+    def test_a_double_submit_leaves_one_order_row(app, client, seed):
+        """TC-33: guards defect D5 from the storage side."""
+        body = {"customer_id": seed.customer()["id"], "lines": [{"product_id": seed.product(500)["id"], "quantity": 1}]}
+        for _ in range(2):
+            client.post("/api/orders", json=body, headers={"Idempotency-Key": "dbl-click-1"})
+        with readonly(app) as conn:
+&gt;           assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 1
+E           assert 2 == 1
+
+tests/db/test_integrity.py:120: AssertionError</failure></testcase></testsuite></testsuites>

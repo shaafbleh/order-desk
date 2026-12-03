@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Desk rc1, api suite</title><style>
+:root { --bg:#fff; --fg:#1d2733; --muted:#5b6b7c; --line:#d5dde6; --pass:#1f7a3a; --fail:#b3261e; --skip:#8a6d00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14191f; --fg:#e4e9ef; --muted:#9fb0c2; --line:#2c3642;
+  --pass:#5cc27a; --fail:#ff8a80; --skip:#e0c050; } }
+body { background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; margin:0; padding:1.2rem 1rem; }
+main { max-width: 64rem; margin: 0 auto; } h1 { font-size:1.3rem; margin:0 0 .2rem; }
+.meta { color:var(--muted); margin-bottom:1rem; }
+.tiles { display:flex; flex-wrap:wrap; gap:.8rem; margin-bottom:1rem; }
+.tile { border:1px solid var(--line); border-radius:.4rem; padding:.5rem .9rem; min-width:6rem; }
+.tile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums; }
+.passed { color:var(--pass); } .failed { color:var(--fail); } .skipped { color:var(--skip); }
+.wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; } code { font-size:.85em; word-break:break-all; }
+pre { white-space:pre-wrap; margin:.3rem 0 0; font-size:.8rem; color:var(--muted); }
+</style></head>
+<body><main>
+<h1>Order Desk rc1, api suite</h1>
+<div class="meta">Source: <code>rc1-api.xml</code> &middot; report made 2026-11-10 16:16 UTC
+ &middot; suite time 0.22 s</div>
+<div class="tiles">
+ <div class="tile">tests<b>67</b></div>
+ <div class="tile passed">passed<b>55</b></div>
+ <div class="tile failed">failed<b>12</b></div>
+ <div class="tile skipped">skipped<b>0</b></div>
+</div>
+<p>Recount agrees with the JUnit header and the pytest summary line.</p>
+<div class="wrap"><table>
+<thead><tr><th>Outcome</th><th>Test</th><th>Guards defect</th><th>Seconds</th></tr></thead>
+<tbody>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_health_reports_build</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_unknown_route_is_json_404</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_wrong_method_is_405_with_allow_header</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_body_that_is_not_json_is_400</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_json_array_body_is_400</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_form_encoded_body_is_415</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_contract::test_oversized_body_is_413</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_create_customer_returns_201_and_location</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_customer_validation_names_the_field[payload0-name]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_customer_validation_names_the_field[payload1-name]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_customer_validation_names_the_field[payload2-email]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_customer_validation_names_the_field[payload3-name]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_duplicate_customer_email_is_409</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_unknown_customer_is_404</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_product_price_must_be_positive_whole_pence[0]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_product_price_must_be_positive_whole_pence[-100]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_product_price_must_be_positive_whole_pence[9.99]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_product_price_must_be_positive_whole_pence[999]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_product_price_must_be_positive_whole_pence[True]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_product_price_must_be_positive_whole_pence[None]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_duplicate_sku_is_409</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_customers_products::test_price_change_does_not_rewrite_past_orders</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_idempotency::test_same_key_twice_makes_one_order</code><pre>assert 201 == 200
+ +  where 201 = &lt;Response [201 Created]&gt;.status_code</pre></td><td>D5</td><td class='num'>0.003</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_idempotency::test_same_key_with_a_different_order_is_409</code><pre>assert 201 == 409
+ +  where 201 = &lt;Response [201 Created]&gt;.status_code</pre></td><td>D5</td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_idempotency::test_without_a_key_two_posts_are_two_orders</code></td><td></td><td class='num'>0.004</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_single_line_order_totals</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_multi_line_order_totals</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal</code><pre>assert 199 == 200</pre></td><td>D1</td><td class='num'>0.002</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny</code><pre>assert (0, 0) == (0, 1)
+  
+  At index 1 diff: 0 != 1
+  Use -v to get more diff</pre></td><td>D1</td><td class='num'>0.003</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal</code><pre>assert (999, 198, 1197) == (999, 200, 1199)
+  
+  At index 1 diff: 198 != 200
+  Use -v to get more diff</pre></td><td>D1</td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_unknown_customer_is_rejected</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_unknown_product_is_rejected_and_nothing_is_saved</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_lines_must_be_a_list_of_1_to_50[lines0]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_lines_must_be_a_list_of_1_to_50[None]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_lines_must_be_a_list_of_1_to_50[MUG-01]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_lines_must_be_a_list_of_1_to_50[lines3]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]</code><pre>assert 201 == 422
+ +  where 201 = &lt;Response [201 Created]&gt;.status_code</pre></td><td>D3</td><td class='num'>0.002</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]</code><pre>assert 201 == 422
+ +  where 201 = &lt;Response [201 Created]&gt;.status_code</pre></td><td>D3</td><td class='num'>0.002</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]</code><pre>assert 201 == 422
+ +  where 201 = &lt;Response [201 Created]&gt;.status_code</pre></td><td>D3</td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_quantity_must_be_a_whole_number[2]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_quantity_must_be_a_whole_number[1.5]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_quantity_must_be_a_whole_number[True]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_quantity_must_be_a_whole_number[None]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_orders::test_unknown_order_is_404</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_page::test_page_is_served_as_html</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_page::test_customer_name_is_escaped_in_the_page</code><pre>assert &#x27;&lt;img src=x ...pwned=1&quot;&gt;Ada&#x27; not in &#x27;&lt;!doctype h...&gt;\n&lt;/html&gt;\n&#x27;
+  
+  &#x27;&lt;img src=x onerror...ndow.__pwned=1&quot;&gt;Ada&#x27; is contained here:
+    customer&quot;&gt;&lt;img src=x onerror=&quot;window.__pwned=1&quot;&gt;Ada &lt;small&gt;customer1@example.com&lt;/small&gt;&lt;/li&gt;&lt;/ul&gt;
+    
+    &lt;script&gt;
+    const PER_PAGE = 10;
+    const NEXT_ACTIONS = { new: [&quot;paid&quot;, &quot;cancelled&quot;], paid: [&quot;shipped&quot;, &quot;cancelled&quot;], shipped: [], cancelled: [] }</pre></td><td>D6</td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_page::test_product_name_is_escaped_in_the_page</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once</code><pre>AssertionError: repeated orders across pages: [12, 11, 10, 9, 8, 7, 7, 6, 5, 4, 3, 2, 2, 1]
+assert 14 == 12
+ +  where 14 = len([12, 11, 10, 9, 8, 7, ...])
+ +  and   12 = len({1, 2, 3, 4, 5, 6, ...})
+ +    where {1, 2, 3, 4, 5, 6, ...} = set([12, 11, 10, 9, 8, 7, ...])</pre></td><td>D2</td><td class='num'>0.007</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_pagination::test_page_never_holds_more_than_per_page</code><pre>assert 6 == 5
+ +  where 6 = len([12, 11, 10, 9, 8, 7])</pre></td><td>D2</td><td class='num'>0.006</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_list_is_newest_first</code></td><td></td><td class='num'>0.006</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_page_past_the_end_is_empty_not_an_error</code></td><td></td><td class='num'>0.006</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_bad_paging_parameters_are_422[page=0]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_bad_paging_parameters_are_422[page=-1]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_bad_paging_parameters_are_422[page=abc]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_bad_paging_parameters_are_422[per_page=0]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_pagination::test_bad_paging_parameters_are_422[per_page=101]</code></td><td></td><td class='num'>0.001</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_happy_path_new_paid_shipped</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_cancel_is_allowed_before_shipping[path0]</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_cancel_is_allowed_before_shipping[path1]</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='failed'>failed</td><td><code>tests.api.test_status::test_shipped_order_cannot_be_cancelled</code><pre>assert 200 == 409
+ +  where 200 = &lt;Response [200 OK]&gt;.status_code</pre></td><td>D4</td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_other_illegal_transitions_are_409[path0-shipped]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_other_illegal_transitions_are_409[path1-new]</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_other_illegal_transitions_are_409[path2-new]</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_other_illegal_transitions_are_409[path3-paid]</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_other_illegal_transitions_are_409[path4-cancelled]</code></td><td></td><td class='num'>0.003</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_unknown_status_is_422</code></td><td></td><td class='num'>0.002</td></tr>
+<tr><td class='passed'>passed</td><td><code>tests.api.test_status::test_status_of_missing_order_is_404</code></td><td></td><td class='num'>0.002</td></tr>
+</tbody></table></div>
+</main></body></html>

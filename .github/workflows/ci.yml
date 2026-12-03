@@ -1,0 +1,25 @@
+# Order Desk CI: the same five steps as ci.sh (type-check, compiled JS up to date, every suite on the fixed build, exactly the
+# planted-defect guards on the faulty build, a summary).
+# Supply chain: the one third-party action is pinned to a full commit (actions/checkout v4.2.2); Python and Node come from
+# the runner image, the rest from PyPI and npm, pinned to exact versions (typescript 7.0.2, pytest 9.1.1, httpx 0.28.1,
+# playwright 1.62.0; fastapi 0.162.5 with pytest 9.2.0 for the FastAPI server).
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - run: npm install --global typescript@7.0.2
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install pytest==9.1.1 httpx==0.28.1 playwright==1.62.0
+          .venv/bin/python -m playwright install --with-deps chromium
+      - run: npm ci --prefix app/orderdesk/web-react
+      - run: |
+          python3 -m venv .venv-fastapi
+          .venv-fastapi/bin/python -m pip install fastapi==0.162.5 pytest==9.2.0 httpx==0.28.1
+      - run: PYTHONPATH=app ./ci.sh
+        env: { PYTHON: .venv/bin/python }

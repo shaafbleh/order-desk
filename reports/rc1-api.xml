@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="67" time="0.221" timestamp="2026-11-10T16:16:16.387630+00:00"><testcase classname="tests.api.test_contract" name="test_health_reports_build" time="0.003" /><testcase classname="tests.api.test_contract" name="test_unknown_route_is_json_404" time="0.002" /><testcase classname="tests.api.test_contract" name="test_wrong_method_is_405_with_allow_header" time="0.002" /><testcase classname="tests.api.test_contract" name="test_body_that_is_not_json_is_400" time="0.002" /><testcase classname="tests.api.test_contract" name="test_json_array_body_is_400" time="0.002" /><testcase classname="tests.api.test_contract" name="test_form_encoded_body_is_415" time="0.001" /><testcase classname="tests.api.test_contract" name="test_oversized_body_is_413" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_create_customer_returns_201_and_location" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_customer_validation_names_the_field[payload0-name]" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_customer_validation_names_the_field[payload1-name]" time="0.001" /><testcase classname="tests.api.test_customers_products" name="test_customer_validation_names_the_field[payload2-email]" time="0.001" /><testcase classname="tests.api.test_customers_products" name="test_customer_validation_names_the_field[payload3-name]" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_duplicate_customer_email_is_409" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_unknown_customer_is_404" time="0.001" /><testcase classname="tests.api.test_customers_products" name="test_product_price_must_be_positive_whole_pence[0]" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_product_price_must_be_positive_whole_pence[-100]" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_product_price_must_be_positive_whole_pence[9.99]" time="0.001" /><testcase classname="tests.api.test_customers_products" name="test_product_price_must_be_positive_whole_pence[999]" time="0.001" /><testcase classname="tests.api.test_customers_products" name="test_product_price_must_be_positive_whole_pence[True]" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_product_price_must_be_positive_whole_pence[None]" time="0.001" /><testcase classname="tests.api.test_customers_products" name="test_duplicate_sku_is_409" time="0.002" /><testcase classname="tests.api.test_customers_products" name="test_price_change_does_not_rewrite_past_orders" time="0.003" /><testcase classname="tests.api.test_idempotency" name="test_same_key_twice_makes_one_order" time="0.003"><properties><property name="defect" value="D5" /></properties><failure message="assert 201 == 200&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">client = &lt;httpx.Client object at 0x107219820&gt;
+body = {'customer_id': 1, 'lines': [{'product_id': 1, 'quantity': 1}]}
+
+    @pytest.mark.defect("D5")
+    def test_same_key_twice_makes_one_order(client, body):
+        """TC-25: guards defect D5. The second call replays the first answer."""
+        first = post(client, body, key="form-7f3a")
+        second = post(client, body, key="form-7f3a")
+        assert first.status_code == 201
+&gt;       assert second.status_code == 200
+E       assert 201 == 200
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests/api/test_idempotency.py:21: AssertionError</failure></testcase><testcase classname="tests.api.test_idempotency" name="test_same_key_with_a_different_order_is_409" time="0.003"><properties><property name="defect" value="D5" /></properties><failure message="assert 201 == 409&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">client = &lt;httpx.Client object at 0x10717c950&gt;
+body = {'customer_id': 1, 'lines': [{'product_id': 1, 'quantity': 1}]}
+seed = &lt;conftest.Seed object at 0x10717ca40&gt;
+
+    @pytest.mark.defect("D5")
+    def test_same_key_with_a_different_order_is_409(client, body, seed):
+        """TC-25: guards defect D5. A reused key must not silently create a different order."""
+        post(client, body, key="form-7f3a")
+        other = dict(body, lines=[{"product_id": body["lines"][0]["product_id"], "quantity": 5}])
+        res = post(client, other, key="form-7f3a")
+&gt;       assert res.status_code == 409
+E       assert 201 == 409
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests/api/test_idempotency.py:33: AssertionError</failure></testcase><testcase classname="tests.api.test_idempotency" name="test_without_a_key_two_posts_are_two_orders" time="0.004" /><testcase classname="tests.api.test_orders" name="test_single_line_order_totals" time="0.003" /><testcase classname="tests.api.test_orders" name="test_multi_line_order_totals" time="0.003" /><testcase classname="tests.api.test_orders" name="test_vat_is_rounded_to_nearest_penny_on_the_subtotal" time="0.002"><properties><property name="defect" value="D1" /></properties><failure message="assert 199 == 200">seed = &lt;conftest.Seed object at 0x10721ab70&gt;
+
+    @pytest.mark.defect("D1")
+    def test_vat_is_rounded_to_nearest_penny_on_the_subtotal(seed):
+        """TC-12: 999p -&gt; VAT 199.8p rounds to 200p, total 1199p. Guards defect D1."""
+        order = seed.order(seed.customer(), (seed.product(999), 1))
+&gt;       assert order["vat_pence"] == 200
+E       assert 199 == 200
+
+tests/api/test_orders.py:30: AssertionError</failure></testcase><testcase classname="tests.api.test_orders" name="test_vat_rounds_down_below_and_up_above_half_a_penny" time="0.003"><properties><property name="defect" value="D1" /></properties><failure message="assert (0, 0) == (0, 1)&#10;  &#10;  At index 1 diff: 0 != 1&#10;  Use -v to get more diff">seed = &lt;conftest.Seed object at 0x1072180b0&gt;
+
+    @pytest.mark.defect("D1")
+    def test_vat_rounds_down_below_and_up_above_half_a_penny(seed):
+        """TC-12: 2p -&gt; 0.4p VAT rounds to 0p; 3p -&gt; 0.6p rounds to 1p. Guards defect D1.
+    
+        At a 20% rate VAT is always a whole number of fifths of a penny, so an exact
+        half penny cannot happen; these two cases pin both sides of the rounding.
+        """
+        customer = seed.customer()
+        down = seed.order(customer, (seed.product(2), 1))
+        up = seed.order(customer, (seed.product(3), 1))
+&gt;       assert (down["vat_pence"], up["vat_pence"]) == (0, 1)
+E       assert (0, 0) == (0, 1)
+E         
+E         At index 1 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/api/test_orders.py:44: AssertionError</failure></testcase><testcase classname="tests.api.test_orders" name="test_vat_over_many_lines_is_worked_out_once_on_the_subtotal" time="0.003"><properties><property name="defect" value="D1" /></properties><failure message="assert (999, 198, 1197) == (999, 200, 1199)&#10;  &#10;  At index 1 diff: 198 != 200&#10;  Use -v to get more diff">seed = &lt;conftest.Seed object at 0x10714e930&gt;
+
+    @pytest.mark.defect("D1")
+    def test_vat_over_many_lines_is_worked_out_once_on_the_subtotal(seed):
+        """TC-12: three lines of 333p: subtotal 999p, VAT 200p, worked out once. Guards defect D1."""
+        customer = seed.customer()
+        order = seed.order(customer, (seed.product(333), 1), (seed.product(333), 1), (seed.product(333), 1))
+&gt;       assert (order["subtotal_pence"], order["vat_pence"], order["total_pence"]) == (999, 200, 1199)
+E       assert (999, 198, 1197) == (999, 200, 1199)
+E         
+E         At index 1 diff: 198 != 200
+E         Use -v to get more diff
+
+tests/api/test_orders.py:52: AssertionError</failure></testcase><testcase classname="tests.api.test_orders" name="test_unknown_customer_is_rejected" time="0.002" /><testcase classname="tests.api.test_orders" name="test_unknown_product_is_rejected_and_nothing_is_saved" time="0.002" /><testcase classname="tests.api.test_orders" name="test_lines_must_be_a_list_of_1_to_50[lines0]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_lines_must_be_a_list_of_1_to_50[None]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_lines_must_be_a_list_of_1_to_50[MUG-01]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_lines_must_be_a_list_of_1_to_50[lines3]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_quantity_outside_1_to_999_is_rejected[0]" time="0.002"><properties><property name="defect" value="D3" /></properties><failure message="assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">client = &lt;httpx.Client object at 0x10720d670&gt;
+seed = &lt;conftest.Seed object at 0x10720d610&gt;, quantity = 0
+
+    @pytest.mark.defect("D3")
+    @pytest.mark.parametrize("quantity", [0, -1, 1000])
+    def test_quantity_outside_1_to_999_is_rejected(client, seed, quantity):
+        """TC-15: guards defect D3. A negative line would lower the bill."""
+        customer, product = seed.customer(), seed.product(1000)
+        res = client.post("/api/orders", json={"customer_id": customer["id"],
+                                               "lines": [{"product_id": product["id"], "quantity": quantity}]})
+&gt;       assert res.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests/api/test_orders.py:88: AssertionError</failure></testcase><testcase classname="tests.api.test_orders" name="test_quantity_outside_1_to_999_is_rejected[-1]" time="0.002"><properties><property name="defect" value="D3" /></properties><failure message="assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">client = &lt;httpx.Client object at 0x10720e3f0&gt;
+seed = &lt;conftest.Seed object at 0x10720c4a0&gt;, quantity = -1
+
+    @pytest.mark.defect("D3")
+    @pytest.mark.parametrize("quantity", [0, -1, 1000])
+    def test_quantity_outside_1_to_999_is_rejected(client, seed, quantity):
+        """TC-15: guards defect D3. A negative line would lower the bill."""
+        customer, product = seed.customer(), seed.product(1000)
+        res = client.post("/api/orders", json={"customer_id": customer["id"],
+                                               "lines": [{"product_id": product["id"], "quantity": quantity}]})
+&gt;       assert res.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests/api/test_orders.py:88: AssertionError</failure></testcase><testcase classname="tests.api.test_orders" name="test_quantity_outside_1_to_999_is_rejected[1000]" time="0.002"><properties><property name="defect" value="D3" /></properties><failure message="assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">client = &lt;httpx.Client object at 0x10720f5f0&gt;
+seed = &lt;conftest.Seed object at 0x10720cd70&gt;, quantity = 1000
+
+    @pytest.mark.defect("D3")
+    @pytest.mark.parametrize("quantity", [0, -1, 1000])
+    def test_quantity_outside_1_to_999_is_rejected(client, seed, quantity):
+        """TC-15: guards defect D3. A negative line would lower the bill."""
+        customer, product = seed.customer(), seed.product(1000)
+        res = client.post("/api/orders", json={"customer_id": customer["id"],
+                                               "lines": [{"product_id": product["id"], "quantity": quantity}]})
+&gt;       assert res.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests/api/test_orders.py:88: AssertionError</failure></testcase><testcase classname="tests.api.test_orders" name="test_quantity_must_be_a_whole_number[2]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_quantity_must_be_a_whole_number[1.5]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_quantity_must_be_a_whole_number[True]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_quantity_must_be_a_whole_number[None]" time="0.002" /><testcase classname="tests.api.test_orders" name="test_unknown_order_is_404" time="0.001" /><testcase classname="tests.api.test_page" name="test_page_is_served_as_html" time="0.002" /><testcase classname="tests.api.test_page" name="test_customer_name_is_escaped_in_the_page" time="0.002"><properties><property name="defect" value="D6" /></properties><failure message="assert '&lt;img src=x ...pwned=1&quot;&gt;Ada' not in '&lt;!doctype h...&gt;\n&lt;/html&gt;\n'&#10;  &#10;  '&lt;img src=x onerror...ndow.__pwned=1&quot;&gt;Ada' is contained here:&#10;    customer&quot;&gt;&lt;img src=x onerror=&quot;window.__pwned=1&quot;&gt;Ada &lt;small&gt;customer1@example.com&lt;/small&gt;&lt;/li&gt;&lt;/ul&gt;&#10;    &#10;    &lt;script&gt;&#10;    const PER_PAGE = 10;&#10;    const NEXT_ACTIONS = { new: [&quot;paid&quot;, &quot;cancelled&quot;], paid: [&quot;shipped&quot;, &quot;cancelled&quot;], shipped: [], cancelled: [] };...&#10;  &#10;  ...Full output truncated (94 lines hidden), use '-vv' to show">client = &lt;httpx.Client object at 0x107233530&gt;
+seed = &lt;conftest.Seed object at 0x1072333e0&gt;
+
+    @pytest.mark.defect("D6")
+    def test_customer_name_is_escaped_in_the_page(client, seed):
+        """TC-27: guards defect D6. A name is data, never markup."""
+        seed.customer(name=NASTY)
+        html = client.get("/").text
+&gt;       assert NASTY not in html
+E       assert '&lt;img src=x ...pwned=1"&gt;Ada' not in '&lt;!doctype h...&gt;\n&lt;/html&gt;\n'
+E         
+E         '&lt;img src=x onerror...ndow.__pwned=1"&gt;Ada' is contained here:
+E           customer"&gt;&lt;img src=x onerror="window.__pwned=1"&gt;Ada &lt;small&gt;customer1@example.com&lt;/small&gt;&lt;/li&gt;&lt;/ul&gt;
+E           
+E           &lt;script&gt;
+E           const PER_PAGE = 10;
+E           const NEXT_ACTIONS = { new: ["paid", "cancelled"], paid: ["shipped", "cancelled"], shipped: [], cancelled: [] };...
+E         
+E         ...Full output truncated (94 lines hidden), use '-vv' to show
+
+tests/api/test_page.py:20: AssertionError</failure></testcase><testcase classname="tests.api.test_page" name="test_product_name_is_escaped_in_the_page" time="0.002" /><testcase classname="tests.api.test_pagination" name="test_walking_all_pages_returns_every_order_exactly_once" time="0.007"><properties><property name="defect" value="D2" /></properties><failure message="AssertionError: repeated orders across pages: [12, 11, 10, 9, 8, 7, 7, 6, 5, 4, 3, 2, 2, 1]&#10;assert 14 == 12&#10; +  where 14 = len([12, 11, 10, 9, 8, 7, ...])&#10; +  and   12 = len({1, 2, 3, 4, 5, 6, ...})&#10; +    where {1, 2, 3, 4, 5, 6, ...} = set([12, 11, 10, 9, 8, 7, ...])">client = &lt;httpx.Client object at 0x107233320&gt;
+twelve_orders = [1, 2, 3, 4, 5, 6, ...]
+
+    @pytest.mark.defect("D2")
+    def test_walking_all_pages_returns_every_order_exactly_once(client, twelve_orders):
+        """TC-22: guards defect D2. 12 orders, 5 per page: no order repeated, none missing."""
+        seen, page = [], 1
+        while True:
+            body, ids = page_ids(client, page, 5)
+            seen += ids
+            if not body["has_next"]:
+                break
+            page += 1
+&gt;       assert len(seen) == len(set(seen)), f"repeated orders across pages: {seen}"
+E       AssertionError: repeated orders across pages: [12, 11, 10, 9, 8, 7, 7, 6, 5, 4, 3, 2, 2, 1]
+E       assert 14 == 12
+E        +  where 14 = len([12, 11, 10, 9, 8, 7, ...])
+E        +  and   12 = len({1, 2, 3, 4, 5, 6, ...})
+E        +    where {1, 2, 3, 4, 5, 6, ...} = set([12, 11, 10, 9, 8, 7, ...])
+
+tests/api/test_pagination.py:27: AssertionError</failure></testcase><testcase classname="tests.api.test_pagination" name="test_page_never_holds_more_than_per_page" time="0.006"><properties><property name="defect" value="D2" /></properties><failure message="assert 6 == 5&#10; +  where 6 = len([12, 11, 10, 9, 8, 7])">client = &lt;httpx.Client object at 0x107233f80&gt;
+twelve_orders = [1, 2, 3, 4, 5, 6, ...]
+
+    @pytest.mark.defect("D2")
+    def test_page_never_holds_more_than_per_page(client, twelve_orders):
+        """TC-22: guards defect D2."""
+        body, ids = page_ids(client, 1, 5)
+&gt;       assert len(ids) == 5
+E       assert 6 == 5
+E        +  where 6 = len([12, 11, 10, 9, 8, 7])
+
+tests/api/test_pagination.py:36: AssertionError</failure></testcase><testcase classname="tests.api.test_pagination" name="test_list_is_newest_first" time="0.006" /><testcase classname="tests.api.test_pagination" name="test_page_past_the_end_is_empty_not_an_error" time="0.006" /><testcase classname="tests.api.test_pagination" name="test_bad_paging_parameters_are_422[page=0]" time="0.002" /><testcase classname="tests.api.test_pagination" name="test_bad_paging_parameters_are_422[page=-1]" time="0.001" /><testcase classname="tests.api.test_pagination" name="test_bad_paging_parameters_are_422[page=abc]" time="0.002" /><testcase classname="tests.api.test_pagination" name="test_bad_paging_parameters_are_422[per_page=0]" time="0.001" /><testcase classname="tests.api.test_pagination" name="test_bad_paging_parameters_are_422[per_page=101]" time="0.001" /><testcase classname="tests.api.test_status" name="test_happy_path_new_paid_shipped" time="0.003" /><testcase classname="tests.api.test_status" name="test_cancel_is_allowed_before_shipping[path0]" time="0.003" /><testcase classname="tests.api.test_status" name="test_cancel_is_allowed_before_shipping[path1]" time="0.003" /><testcase classname="tests.api.test_status" name="test_shipped_order_cannot_be_cancelled" time="0.003"><properties><property name="defect" value="D4" /></properties><failure message="assert 200 == 409&#10; +  where 200 = &lt;Response [200 OK]&gt;.status_code">client = &lt;httpx.Client object at 0x107232720&gt;
+order = {'id': 1, 'customer_id': 1, 'customer_name': 'Ada Lovelace', 'status': 'new', ...}
+
+    @pytest.mark.defect("D4")
+    def test_shipped_order_cannot_be_cancelled(client, order):
+        """TC-20: guards defect D4. Once goods have left, cancel must be refused."""
+        move(client, order, "paid")
+        move(client, order, "shipped")
+        res = move(client, order, "cancelled")
+&gt;       assert res.status_code == 409
+E       assert 200 == 409
+E        +  where 200 = &lt;Response [200 OK]&gt;.status_code
+
+tests/api/test_status.py:35: AssertionError</failure></testcase><testcase classname="tests.api.test_status" name="test_other_illegal_transitions_are_409[path0-shipped]" time="0.002" /><testcase classname="tests.api.test_status" name="test_other_illegal_transitions_are_409[path1-new]" time="0.002" /><testcase classname="tests.api.test_status" name="test_other_illegal_transitions_are_409[path2-new]" time="0.003" /><testcase classname="tests.api.test_status" name="test_other_illegal_transitions_are_409[path3-paid]" time="0.003" /><testcase classname="tests.api.test_status" name="test_other_illegal_transitions_are_409[path4-cancelled]" time="0.003" /><testcase classname="tests.api.test_status" name="test_unknown_status_is_422" time="0.002" /><testcase classname="tests.api.test_status" name="test_status_of_missing_order_is_404" time="0.002" /></testsuite></testsuites>

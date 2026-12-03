@@ -1,0 +1,63 @@
+{
+  "file": "reports/rc2-ui.xml",
+  "counts": {
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "total": 9
+  },
+  "junit_header": {
+    "total": 9,
+    "failed": 0,
+    "skipped": 0,
+    "passed": 9
+  },
+  "pytest_line": "9 passed in 6.55s",
+  "suite_time_s": 5.762,
+  "sum_case_time_s": 5.75,
+  "defect_guards": {
+    "D1": {
+      "tests": [
+        "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D2": {
+      "tests": [
+        "tests.ui.test_ui::test_paging_shows_every_order_once"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D3": {
+      "tests": [
+        "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D5": {
+      "tests": [
+        "tests.ui.test_ui::test_double_click_on_create_makes_one_order"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D6": {
+      "tests": [
+        "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "failed_tests": [],
+  "agrees": true,
+  "problems": []
+}

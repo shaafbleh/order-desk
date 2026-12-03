@@ -1,0 +1,18 @@
+{
+  "name": "orderdesk-react",
+  "private": true,
+  "description": "Order Desk front end in React and strict TypeScript, bundled by esbuild and inlined by page.py (ORDERDESK_UI=react)",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "esbuild src/main.tsx --bundle --minify --format=iife --target=es2020 --legal-comments=none --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/orderdesk-react.js"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2"
+  }
+}

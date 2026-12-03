@@ -1,0 +1,77 @@
+{
+  "file": "reports/rc2-api.xml",
+  "counts": {
+    "passed": 67,
+    "failed": 0,
+    "skipped": 0,
+    "total": 67
+  },
+  "junit_header": {
+    "total": 67,
+    "failed": 0,
+    "skipped": 0,
+    "passed": 67
+  },
+  "pytest_line": "67 passed in 0.20s",
+  "suite_time_s": 0.195,
+  "sum_case_time_s": 0.164,
+  "defect_guards": {
+    "D1": {
+      "tests": [
+        "tests.api.test_orders::test_vat_is_rounded_to_nearest_penny_on_the_subtotal",
+        "tests.api.test_orders::test_vat_rounds_down_below_and_up_above_half_a_penny",
+        "tests.api.test_orders::test_vat_over_many_lines_is_worked_out_once_on_the_subtotal"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D2": {
+      "tests": [
+        "tests.api.test_pagination::test_walking_all_pages_returns_every_order_exactly_once",
+        "tests.api.test_pagination::test_page_never_holds_more_than_per_page"
+      ],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D3": {
+      "tests": [
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[0]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[-1]",
+        "tests.api.test_orders::test_quantity_outside_1_to_999_is_rejected[1000]"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D4": {
+      "tests": [
+        "tests.api.test_status::test_shipped_order_cannot_be_cancelled"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D5": {
+      "tests": [
+        "tests.api.test_idempotency::test_same_key_twice_makes_one_order",
+        "tests.api.test_idempotency::test_same_key_with_a_different_order_is_409"
+      ],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "D6": {
+      "tests": [
+        "tests.api.test_page::test_customer_name_is_escaped_in_the_page"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "failed_tests": [],
+  "agrees": true,
+  "problems": []
+}

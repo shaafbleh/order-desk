@@ -1,0 +1,8 @@
+.venv/
+.venv-fastapi/
+app/orderdesk/web-react/node_modules/
+__pycache__/
+.pytest_cache/
+ci-result.json
+reports/ci-*
+.DS_Store

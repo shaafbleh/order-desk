@@ -1,0 +1,69 @@
+....F.FF                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_independent_recount_matches_stored_and_reported_totals __________
+
+app = <orderdesk.app.OrderDesk object at 0x108fc7ce0>
+client = <httpx.Client object at 0x108fc6750>
+workload = [{'id': 1, 'customer_id': 1, 'customer_name': 'Ada', 'status': 'new', ...}, {'id': 2, 'customer_id': 2, 'customer_name...name': 'Grace', 'status': 'new', ...}, {'id': 6, 'customer_id': 3, 'customer_name': 'Alan', 'status': 'new', ...}, ...]
+
+    @pytest.mark.defect("D1")
+    def test_independent_recount_matches_stored_and_reported_totals(app, client, workload):
+        """TC-30: guards defect D1. SQL recount == stored totals == what the API reports."""
+        with readonly(app) as conn:
+            rows = [dict(r) for r in conn.execute(RECOUNT_SQL)]
+        assert len(rows) == len(workload)
+        mismatches = []
+        for row in rows:
+            api = client.get(f"/api/orders/{row['id']}").json()
+            recount = (row["re_subtotal"], row["re_vat"], row["re_total"])
+            stored = (row["subtotal_pence"], row["vat_pence"], row["total_pence"])
+            reported = (api["subtotal_pence"], api["vat_pence"], api["total_pence"])
+            if not recount == stored == reported:
+                mismatches.append({"order": row["id"], "recount": recount, "stored": stored, "api": reported})
+>       assert mismatches == []
+E       AssertionError: assert [{'order': 1,... 14394)}, ...] == []
+E         
+E         Left contains 7 more items, first extra item: {'order': 1, 'recount': (999, 200, 1199), 'stored': (999, 199, 1198), 'api': (999, 199, 1198)}
+E         Use -v to get more diff
+
+tests/db/test_integrity.py:90: AssertionError
+_____________ test_no_line_with_quantity_below_one_is_ever_stored ______________
+
+app = <orderdesk.app.OrderDesk object at 0x108f8daf0>
+client = <httpx.Client object at 0x108f8db50>
+seed = <conftest.Seed object at 0x108f8f7a0>
+
+    @pytest.mark.defect("D3")
+    def test_no_line_with_quantity_below_one_is_ever_stored(app, client, seed):
+        """TC-32: guards defect D3 from the storage side, whatever the API answered."""
+        customer, product = seed.customer(), seed.product(1000)
+        for quantity in (0, -3):
+            client.post("/api/orders", json={"customer_id": customer["id"],
+                                             "lines": [{"product_id": product["id"], "quantity": quantity}]})
+        with readonly(app) as conn:
+>           assert conn.execute("SELECT COUNT(*) FROM order_lines WHERE quantity < 1").fetchone()[0] == 0
+E           assert 2 == 0
+
+tests/db/test_integrity.py:109: AssertionError
+__________________ test_a_double_submit_leaves_one_order_row ___________________
+
+app = <orderdesk.app.OrderDesk object at 0x108f8e420>
+client = <httpx.Client object at 0x108f8d6d0>
+seed = <conftest.Seed object at 0x108f8eb10>
+
+    @pytest.mark.defect("D5")
+    def test_a_double_submit_leaves_one_order_row(app, client, seed):
+        """TC-33: guards defect D5 from the storage side."""
+        body = {"customer_id": seed.customer()["id"], "lines": [{"product_id": seed.product(500)["id"], "quantity": 1}]}
+        for _ in range(2):
+            client.post("/api/orders", json=body, headers={"Idempotency-Key": "dbl-click-1"})
+        with readonly(app) as conn:
+>           assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 1
+E           assert 2 == 1
+
+tests/db/test_integrity.py:120: AssertionError
+=========================== short test summary info ============================
+FAILED tests/db/test_integrity.py::test_independent_recount_matches_stored_and_reported_totals
+FAILED tests/db/test_integrity.py::test_no_line_with_quantity_below_one_is_ever_stored
+FAILED tests/db/test_integrity.py::test_a_double_submit_leaves_one_order_row
+3 failed, 5 passed in 0.08s

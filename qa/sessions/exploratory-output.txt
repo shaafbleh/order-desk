@@ -1,0 +1,74 @@
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+
+--- 1. Names outside plain ASCII
+> POST /api/customers {"name": "Zoë Ó Briain 🙂", "email": "zoe@example.ie"}
+< 201 {"id": 2, "name": "Zoë Ó Briain 🙂", "email": "zoe@example.ie"}
+> POST /api/customers {"name": "شركة النور", "email": "noor@example.com"}
+< 201 {"id": 3, "name": "شركة النور", "email": "noor@example.com"}
+
+--- 2. The biggest order the rules allow
+> POST /api/products {"sku": "BIG", "name": "Big item", "unit_price_pence": 10000000}
+< 201 {"id": 2, "sku": "BIG", "name": "Big item", "unit_price_pence": 10000000}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 2, "quantity": 999}, {"product_id": 2, "quantity": 999}, {"product_id": 2, "quantity": 999}, {"product_id": 2, "quantity": 999}, {"product_id": 2, "quantit ... (1830 characters in all)
+< 201
+  subtotal 499500000000, vat 99900000000, total 599400000000, lines 50
+
+--- 3. The same product on two lines
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}, {"product_id": 1, "quantity": 2}]}
+< 201
+  lines: [(1, 1), (1, 2)]
+
+--- 4. Types that look right but are not
+> POST /api/orders {"customer_id": "1", "lines": [{"product_id": 1, "quantity": 1}]}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "customer_id must be an existing customer", "field": "customer_id"}}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 2.0}]}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "quantity must be a whole number from 1 to 999", "field": "lines[0].quantity"}}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": -1, "quantity": 1}]}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "product -1 does not exist", "field": "lines[0].product_id"}}
+
+--- 5. Content-Type edges
+> POST /api/customers [Content-Type: application/json; charset=utf-8] b'{"name": "Bo", "email": "bo@example.com"}'
+< 201 {"id": 4, "name": "Bo", "email": "bo@example.com"}
+> POST /api/customers [Content-Type: application/jsonp] b'{"name": "Cy", "email": "cy@example.com"}'
+< 201 {"id": 5, "name": "Cy", "email": "cy@example.com"}
+> POST /api/customers b'{"name": "Di", "email": "di@example.com"}'
+< 415 {"error": {"status": 415, "code": "unsupported_media_type", "message": "send the body as application/json"}}
+
+--- 6. Paging parameters typed by hand
+> GET /api/orders?per_page=%205
+< 200
+  page=1 per_page=5 items=2
+> GET /api/orders?page=1&page=3
+< 200
+  page=1 per_page=20 items=2
+> GET /api/orders?per_page=2.5
+< 422
+  per_page must be a whole number
+
+--- 7. Replaying a key after the order has moved on
+> POST /api/orders [Idempotency-Key: abc-1] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 201
+> POST /api/orders/3/status {"status": "paid"}
+< 200
+> POST /api/orders [Idempotency-Key: abc-1] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 200
+  first answer status field: new; replay status field: paid
+> POST /api/orders [Idempotency-Key: abc 1] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "Idempotency-Key must be 1 to 64 letters, digits or hyphens", "field": "Idempotency-Key"}}
+
+--- 8. Status changes with odd bodies
+> POST /api/orders/3/status {}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "status must be one of new, paid, shipped, cancelled", "field": "status"}}
+> POST /api/orders/3/status {"status": "PAID"}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "status must be one of new, paid, shipped, cancelled", "field": "status"}}
+> POST /api/orders/3/status {"status": "shipped", "note": "via courier"}
+< 200
+
+--- 9. Methods the page or a proxy might send
+> HEAD /
+< 405 {"error": {"status": 405, "code": "method_not_allowed", "message": "HEAD is not allowed here"}}
+> GET /api/orders/
+< 404 {"error": {"status": 404, "code": "not_found", "message": "no route for /api/orders/"}}

@@ -1,0 +1,69 @@
+{
+  "file": "reports/rc1-ui.xml",
+  "counts": {
+    "passed": 4,
+    "failed": 5,
+    "skipped": 0,
+    "total": 9
+  },
+  "junit_header": {
+    "total": 9,
+    "failed": 5,
+    "skipped": 0,
+    "passed": 4
+  },
+  "pytest_line": "5 failed, 4 passed in 20.35s",
+  "suite_time_s": 20.326,
+  "sum_case_time_s": 20.283,
+  "defect_guards": {
+    "D1": {
+      "tests": [
+        "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "D2": {
+      "tests": [
+        "tests.ui.test_ui::test_paging_shows_every_order_once"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "D3": {
+      "tests": [
+        "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "D5": {
+      "tests": [
+        "tests.ui.test_ui::test_double_click_on_create_makes_one_order"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "D6": {
+      "tests": [
+        "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "failed_tests": [
+    "tests.ui.test_ui::test_total_on_screen_uses_rounded_vat",
+    "tests.ui.test_ui::test_quantity_zero_shows_an_error_and_saves_nothing",
+    "tests.ui.test_ui::test_customer_name_with_html_is_shown_as_text",
+    "tests.ui.test_ui::test_double_click_on_create_makes_one_order",
+    "tests.ui.test_ui::test_paging_shows_every_order_once"
+  ],
+  "agrees": true,
+  "problems": []
+}

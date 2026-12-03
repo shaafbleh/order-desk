@@ -1,0 +1,135 @@
+Python 3.12.14, SQLite 3.53.1, Darwin arm64
+
+=== BUG-001 on rc1 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 201 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 999, "vat_pence": 199, "total_pence": 1198, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+
+=== BUG-001 on rc2 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 201 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 999, "vat_pence": 200, "total_pence": 1199, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+
+=== BUG-002 on rc1 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 500}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 500}
+(12 orders created, ids 1 to 12)
+> GET /api/orders?page=1&per_page=5
+< 200
+  page 1: ids [12, 11, 10, 9, 8, 7]  has_next=True
+> GET /api/orders?page=2&per_page=5
+< 200
+  page 2: ids [7, 6, 5, 4, 3, 2]  has_next=True
+> GET /api/orders?page=3&per_page=5
+< 200
+  page 3: ids [2, 1]  has_next=False
+
+=== BUG-002 on rc2 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 500}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 500}
+(12 orders created, ids 1 to 12)
+> GET /api/orders?page=1&per_page=5
+< 200
+  page 1: ids [12, 11, 10, 9, 8]  has_next=True
+> GET /api/orders?page=2&per_page=5
+< 200
+  page 2: ids [7, 6, 5, 4, 3]  has_next=True
+> GET /api/orders?page=3&per_page=5
+< 200
+  page 3: ids [2, 1]  has_next=False
+
+=== BUG-003 on rc1 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 0}]}
+< 201 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 0, "vat_pence": 0, "total_pence": 0, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 0, "unit_price_pence": 999, "line_total_pence": 0}]}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": -2}]}
+< 201 {"id": 2, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": -1998, "vat_pence": -399, "total_pence": -2397, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 2, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": -2, "unit_price_pence": 999, "line_total_pence": -1998}]}
+
+=== BUG-003 on rc2 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 0}]}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "quantity must be a whole number from 1 to 999", "field": "lines[0].quantity"}}
+> POST /api/orders {"customer_id": 1, "lines": [{"product_id": 1, "quantity": -2}]}
+< 422 {"error": {"status": 422, "code": "validation_error", "message": "quantity must be a whole number from 1 to 999", "field": "lines[0].quantity"}}
+
+=== BUG-004 on rc1 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+(order 1 created)
+> POST /api/orders/1/status {"status": "paid"}
+< 200 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "paid", "subtotal_pence": 999, "vat_pence": 199, "total_pence": 1198, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> POST /api/orders/1/status {"status": "shipped"}
+< 200 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "shipped", "subtotal_pence": 999, "vat_pence": 199, "total_pence": 1198, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> POST /api/orders/1/status {"status": "cancelled"}
+< 200 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "cancelled", "subtotal_pence": 999, "vat_pence": 199, "total_pence": 1198, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+
+=== BUG-004 on rc2 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+(order 1 created)
+> POST /api/orders/1/status {"status": "paid"}
+< 200 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "paid", "subtotal_pence": 999, "vat_pence": 200, "total_pence": 1199, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> POST /api/orders/1/status {"status": "shipped"}
+< 200 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "shipped", "subtotal_pence": 999, "vat_pence": 200, "total_pence": 1199, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> POST /api/orders/1/status {"status": "cancelled"}
+< 409 {"error": {"status": 409, "code": "illegal_transition", "message": "cannot change status from shipped to cancelled", "field": "status"}}
+
+=== BUG-005 on rc1 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+> POST /api/orders [Idempotency-Key: form-7f3a] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 201 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 999, "vat_pence": 199, "total_pence": 1198, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> POST /api/orders [Idempotency-Key: form-7f3a] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 201 {"id": 2, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 999, "vat_pence": 199, "total_pence": 1198, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 2, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> GET /api/orders
+< 200
+  total orders: 2
+
+=== BUG-005 on rc2 ===
+> POST /api/customers {"name": "Ada Lovelace", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "Ada Lovelace", "email": "ada@example.com"}
+> POST /api/products {"sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+< 201 {"id": 1, "sku": "MUG-01", "name": "Enamel mug", "unit_price_pence": 999}
+> POST /api/orders [Idempotency-Key: form-7f3a] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 201 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 999, "vat_pence": 200, "total_pence": 1199, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> POST /api/orders [Idempotency-Key: form-7f3a] {"customer_id": 1, "lines": [{"product_id": 1, "quantity": 1}]}
+< 200 {"id": 1, "customer_id": 1, "customer_name": "Ada Lovelace", "status": "new", "subtotal_pence": 999, "vat_pence": 200, "total_pence": 1199, "created_at": "2026-11-10 15:01:26", "lines": [{"id": 1, "product_id": 1, "sku": "MUG-01", "name": "Enamel mug", "quantity": 1, "unit_price_pence": 999, "line_total_pence": 999}]}
+> GET /api/orders
+< 200
+  total orders: 1
+
+=== BUG-006 on rc1 ===
+> POST /api/customers {"name": "<img src=x onerror=\"alert(document.cookie)\">Ada", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "<img src=x onerror=\"alert(document.cookie)\">Ada", "email": "ada@example.com"}
+> GET /
+< 200 (text/html; charset=utf-8, 6229 bytes)
+  customer list in the page: <li data-testid="customer"><img src=x onerror="alert(document.cookie)">Ada <small>ada@example.com</small></li>
+
+=== BUG-006 on rc2 ===
+> POST /api/customers {"name": "<img src=x onerror=\"alert(document.cookie)\">Ada", "email": "ada@example.com"}
+< 201 {"id": 1, "name": "<img src=x onerror=\"alert(document.cookie)\">Ada", "email": "ada@example.com"}
+> GET /
+< 200 (text/html; charset=utf-8, 6245 bytes)
+  customer list in the page: <li data-testid="customer">&lt;img src=x onerror=&quot;alert(document.cookie)&quot;&gt;Ada <small>ada@example.com</small></li>
