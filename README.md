@@ -1,7 +1,7 @@
 # Order Desk
 
-[![ci](https://github.com/shaafbleh/order-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/shaafbleh/order-desk/actions/workflows/ci.yml)
-[![tests](https://github.com/shaafbleh/order-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/shaafbleh/order-desk/actions/workflows/tests.yml)
+[![ci](https://github.com/Vorthryss/order-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/Vorthryss/order-desk/actions/workflows/ci.yml)
+[![tests](https://github.com/Vorthryss/order-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/Vorthryss/order-desk/actions/workflows/tests.yml)
 
 Order Desk is a small order-management web app that I built as a test target,
 with two release candidates: **rc1** carries six defects I planted on purpose,
@@ -83,9 +83,9 @@ with 3 manual cases.
 
 ## Results
 
-**On GitHub, every push.** The [ci workflow](https://github.com/shaafbleh/order-desk/actions/workflows/ci.yml)
+**On GitHub, every push.** The [ci workflow](https://github.com/Vorthryss/order-desk/actions/workflows/ci.yml)
 runs everything listed at the top on a fresh Ubuntu machine. The
-[tests workflow](https://github.com/shaafbleh/order-desk/actions/workflows/tests.yml)
+[tests workflow](https://github.com/Vorthryss/order-desk/actions/workflows/tests.yml)
 runs the four suites on rc2, recounts each run from its JUnit XML, and
 attaches the HTML reports to the run as `test-reports`.
 
